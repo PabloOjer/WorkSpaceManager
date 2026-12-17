@@ -1,0 +1,69 @@
+name: Release
+on:
+  push:
+    tags: ['webapp-v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Etiqueta a desplegar (para revertir, una anterior)
+        required: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: write
+  deployments: write
+env:
+  CI_TOOLS_DIR: ${{ github.workspace }}/.ci-tools
+  TARGET_REF: ${{ github.event.inputs.ref || github.ref_name }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_REF }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-ci
+      - run: |
+          VERSION="${TARGET_REF#webapp-v}"
+          python3 ci/scripts/run_pipeline.py --component webapp --version "$VERSION" --isolate --only secretos instalacion compilacion pruebas_unitarias pruebas_integracion sbom_licencias empaquetado
+          mkdir -p site
+          tar xzf ci-out/dist/webapp-${VERSION}.tgz -C site --strip-components=1
+          cp ci-out/webapp/sbom.cdx.json site/sbom.cdx.json
+          printf '{"status":"healthy","version":"%s","sha":"%s"}\n' "$VERSION" "$GITHUB_SHA" > site/health.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sonda posterior al despliegue
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "${{ needs.deploy.outputs.url }}health.json"; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Registrar fallo y abrir incidente
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DEPLOYMENT_ID=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" --jq '.[0].id')
+          python3 ci/dora/dora_events.py deploy-status --id "$DEPLOYMENT_ID" --state failure --description "Verificación posterior fallida"
+          python3 ci/dora/dora_events.py incident-open --title "Caída tras desplegar $TARGET_REF" --deployment-id "$DEPLOYMENT_ID" --severity sev2

@@ -1,0 +1,28 @@
+name: DORA
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Ventana en días
+        default: '30'
+permissions:
+  contents: read
+  issues: read
+  deployments: read
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 ci/dora/dora_metrics.py --env github-pages --days "${{ github.event.inputs.days || 30 }}" --out ci-out/dora.json --md ci-out/dora.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: cat ci-out/dora.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dora
+          path: ci-out/dora.*

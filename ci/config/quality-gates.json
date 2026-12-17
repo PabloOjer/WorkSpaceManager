@@ -1,0 +1,13 @@
+{
+  "eslint_warnings_max": 4,
+  "eslint_errors_max": 0,
+  "duplication_percent_max": 5.0,
+  "ccn_functions_over_15_max": 0,
+  "coverage_lines_min_percent": 3.0,
+  "semgrep_error_max": 0,
+  "semgrep_warning_max": 10,
+  "audit_critical_max": 0,
+  "churn_hotspot_top": 5,
+  "audit_accepted_critical": ["websocket-driver"],
+  "license_exceptions": []
+}

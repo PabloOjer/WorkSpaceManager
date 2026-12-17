@@ -1,0 +1,12 @@
+/WorkSpaceManager_FullStack/src/Shared/ @equipo-plataforma @equipo-identidad @equipo-reservas @equipo-espacios
+/WorkSpaceManager_FullStack/src/Services/Identity/ @equipo-identidad
+/WorkSpaceManager_FullStack/src/Services/Audit/ @equipo-identidad
+/WorkSpaceManager_FullStack/src/Services/BookingService/ @equipo-reservas
+/WorkSpaceManager_FullStack/src/Services/SpaceManagementService/ @equipo-espacios
+/WorkSpaceManager_FullStack/src/Services/ApiGateway/ @equipo-plataforma
+/WorkSpaceManager_FullStack/src/WebApp/ @equipo-web
+/WorkSpaceManager_FullStack/src/MobileApp/ @equipo-movil
+/Keycloak_Implementation/ @equipo-identidad
+/*.sql @equipo-plataforma
+/.github/ @equipo-plataforma
+/ci/ @equipo-plataforma

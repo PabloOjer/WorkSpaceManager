@@ -1,0 +1,16 @@
+{
+  "components": [
+    {"id": "shared-contracts", "type": "dotnet-lib", "paths": ["WorkSpaceManager_FullStack/src/Shared/"], "depends_on": [], "owner": "@equipo-plataforma"},
+    {"id": "identity-service", "type": "dotnet-service", "paths": ["WorkSpaceManager_FullStack/src/Services/Identity/"], "depends_on": ["shared-contracts"], "owner": "@equipo-identidad"},
+    {"id": "booking-service", "type": "dotnet-service", "paths": ["WorkSpaceManager_FullStack/src/Services/BookingService/"], "depends_on": ["shared-contracts"], "owner": "@equipo-reservas"},
+    {"id": "space-service", "type": "dotnet-service", "paths": ["WorkSpaceManager_FullStack/src/Services/SpaceManagementService/"], "depends_on": ["shared-contracts"], "owner": "@equipo-espacios"},
+    {"id": "audit-service", "type": "dotnet-service", "paths": ["WorkSpaceManager_FullStack/src/Services/Audit/"], "depends_on": ["shared-contracts"], "owner": "@equipo-identidad"},
+    {"id": "api-gateway", "type": "dotnet-service", "paths": ["WorkSpaceManager_FullStack/src/Services/ApiGateway/"], "depends_on": [], "owner": "@equipo-plataforma"},
+    {"id": "webapp", "type": "node-app", "paths": ["WorkSpaceManager_FullStack/src/WebApp/"], "depends_on": [], "owner": "@equipo-web"},
+    {"id": "mobile-app", "type": "node-app", "paths": ["WorkSpaceManager_FullStack/src/MobileApp/"], "depends_on": [], "owner": "@equipo-movil"},
+    {"id": "keycloak-config", "type": "config", "paths": ["Keycloak_Implementation/"], "depends_on": [], "owner": "@equipo-identidad"},
+    {"id": "database", "type": "config", "paths": ["*.sql"], "depends_on": [], "owner": "@equipo-plataforma"},
+    {"id": "docs", "type": "docs", "paths": ["*.md", "docs/", "workspace_manager_slides/", "WorkSpaceManager_FullStack/README.md", "WorkSpaceManager_FullStack/COMPLETE_DELIVERY.md", "WorkSpaceManager_FullStack/COMPLETE_DELIVERY_SUMMARY.md", "WorkSpaceManager_FullStack/FINAL_DELIVERY_README.md", "WorkSpaceManager_FullStack/IMPLEMENTATION_GUIDE.md"], "depends_on": [], "owner": "@equipo-plataforma"},
+    {"id": "ci-platform", "type": "platform", "paths": [".github/", "ci/", "WorkSpaceManager.sln"], "depends_on": [], "owner": "@equipo-plataforma", "affects_all": true}
+  ]
+}
