@@ -49,7 +49,7 @@ def level(kind, value):
     if value is None:
         return "n/d"
     if kind == "freq":
-        return "Élite" if value >= 7 else "Alta" if value >= 1 else "Media" if value >= 0.25 else "Baja"
+        return "Élite" if value >= 1 else "Alta" if value >= 1 / 7 else "Media" if value >= 1 / 30 else "Baja"
     if kind == "lead":
         return "Élite" if value < 3600 else "Alta" if value < 604800 else "Media" if value < 2592000 else "Baja"
     if kind == "cfr":
