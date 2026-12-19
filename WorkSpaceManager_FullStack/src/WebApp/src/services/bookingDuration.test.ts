@@ -9,6 +9,10 @@ describe('bookingDurationMinutes', () => {
     expect(() => bookingDurationMinutes('2026-12-17', '2026-12-16')).toThrow(RangeError);
   });
 
+  it('rechaza fechas inexistentes aunque el calendario las normalice', () => {
+    expect(() => bookingDurationMinutes('2026-02-30', '2026-03-04')).toThrow(RangeError);
+  });
+
   it('rechaza una fecha inválida', () => {
     expect(() => bookingDurationMinutes('abc', '2026-12-16')).toThrow(RangeError);
   });
