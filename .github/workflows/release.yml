@@ -31,7 +31,7 @@ jobs:
           mkdir -p site
           tar xzf ci-out/dist/webapp-${VERSION}.tgz -C site --strip-components=1
           cp ci-out/webapp/sbom.cdx.json site/sbom.cdx.json
-          printf '{"status":"healthy","version":"%s","sha":"%s"}\n' "$VERSION" "$GITHUB_SHA" > site/health.json
+          printf '{"status":"healthy","version":"%s","sha":"%s"}\n' "$VERSION" "$GITHUB_SHA" > site/salud.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
