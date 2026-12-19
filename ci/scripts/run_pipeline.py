@@ -79,7 +79,10 @@ class Pipeline:
         cov = self.out / "coverage"
         cmd = ["npx", "--no-install", "react-scripts", "test", "--watchAll=false", "--coverage", "--coverageReporters=json-summary", f"--coverageDirectory={cov}", "--collectCoverageFrom=src/**/*.{ts,tsx}", "--collectCoverageFrom=!src/index.tsx", "--testPathIgnorePatterns", "integration"]
         if self.isolate:
-            cmd = ["unshare", "-rn", *cmd]
+            if os.getenv("RUNNER_ENVIRONMENT") == "github-hosted":
+                cmd = ["sudo", "-n", "unshare", "--net", "--setgid", str(os.getgid()), "--setuid", str(os.getuid()), "env", "CI=true", f"HOME={Path.home()}", f"PATH={os.environ['PATH']}", *cmd]
+            else:
+                cmd = ["unshare", "-rn", *cmd]
         passed = self.run(cmd, fh, env={"CI": "true"})
         summary = cov / "coverage-summary.json"
         if summary.exists():
