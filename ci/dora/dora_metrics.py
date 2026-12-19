@@ -78,7 +78,7 @@ def main():
     final = []
     for d in deployments:
         statuses = api.call("GET", f"/deployments/{d['id']}/statuses")
-        state = statuses[0]["state"] if statuses else "pending"
+        state = next((s["state"] for s in statuses if s["state"] != "inactive"), "pending")
         success_at = next((s["created_at"] for s in statuses if s["state"] == "success"), None)
         final.append({**d, "state": state, "success_at": success_at})
     done = [d for d in final if d["state"] in ("success", "failure")]
